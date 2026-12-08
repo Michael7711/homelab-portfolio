@@ -55,3 +55,7 @@ The diagrams show documented relationships rather than a live network map. Hardw
 ## Scope
 
 This is a curated engineering portfolio, not a deployment guide or a complete infrastructure inventory. Host identities, network addresses, access policies and operational configuration are intentionally omitted. The case studies describe bounded exercises; they do not establish full disaster recovery or uninterrupted production service.
+
+## Licence
+
+Original documentation and diagrams are available under the [MIT licence](LICENSE). Personal identity and any third-party material are excluded.
