@@ -13,14 +13,39 @@ I build and maintain a personal Linux homelab to explore virtualisation, storage
 | Service lifecycle | Versioned configuration, staged updates, checkpoints and rollback rehearsals |
 | Operations | Git-based documentation, runbooks and explicit validation before accepting changes |
 
-## Architecture · recovery view
+## Architecture
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.png">
-  <img src="assets/architecture-light.png" width="432" alt="A Linux host runs a KVM virtual machine for Docker services. Two recovery layers cover workload data: ZFS snapshots and encrypted Restic file backups.">
-</picture>
+My lab consists of a primary virtualisation and storage server, a separate backup and file server, and cloud virtual machines for remote connectivity.
 
-This conceptual diagram shows the recovery-related layers covered by the case studies, rather than the complete network or physical topology. Linux and KVM provide virtualisation, and selected workloads run in Docker inside a service virtual machine (VM). At the storage layer, ZFS snapshots preserve a point in time. At the file layer, encrypted Restic backups let me retrieve selected files into a separate recovery workspace.
+```mermaid
+flowchart TB
+    Client["Mac development workstation"]
+    Cloud["Cloud VMs: connectivity and gateway"]
+    subgraph Primary["Primary server · Ubuntu / KVM"]
+        Host["Core i7-14700K · 128 GiB DDR5"]
+        VMs["Virtual machines and host containers"]
+        SSD["2 × 2 TB NVMe · ZFS mirror"]
+        HDD["4 × 8 TB HDD · RAIDZ1"]
+        GPU["Tesla P40 / RTX 2060 passthrough"]
+        Host --> VMs
+        SSD --> VMs
+        HDD --> VMs
+        GPU --> VMs
+    end
+    subgraph Secondary["Backup and file server · Debian"]
+        Backup["Core i7-6700 · 32 GiB DDR4"]
+        Local["HDD storage and separate USB disks"]
+        Backup --> Local
+    end
+    Client -. Management .-> Primary
+    Cloud -. Connectivity .-> Primary
+    Primary -. Selected backups and replication .-> Secondary
+```
+
+- [Physical hardware and device connections](docs/hardware.md): motherboards, processors, memory, NVMe, SATA disks, PCIe cards, cooling and GPU assignments.
+- [Virtual machines and storage architecture](docs/architecture.md): guest roles, virtual disks, host services, networking and recovery boundaries.
+
+The diagrams show documented relationships rather than a live network map. Hardware observations are dated, and planned or unverified relationships are labelled separately.
 
 ## Selected case studies
 
